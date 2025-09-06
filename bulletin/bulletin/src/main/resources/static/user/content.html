@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <title>Content - MetroState College Bulletin</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .edit-button, .delete-button {
+            background-color: #4CAF50; /* Green */
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+
+        .delete-button {
+            background-color: #f44336; /* Red */
+        }
+
+        .content-buttons {
+            text-align: right; /* Align buttons to the right */
+            margin-top: 10px; /* Add some space above the buttons */
+        }
+
+    </style>
+</head>
+<body>
+
+<h1>MetroState College Bulletin</h1>
+<img src="stock-vector-illustration-of-go-green-go-paperless.jpg" alt="Top Right Image" class="top-right-image">
+<h2 id="welcome-message"></h2>
+<div style="text-align: right; margin-top: 10px; margin-right: 10px;">
+    <a href="help.html" class="login-button">Help</a>
+</div>
+<div class="container">
+    <label for="search">Search Content:</label>
+    <input type="text" id="search" oninput="searchContent()">
+
+    <label for="categoryFilter">Filter by Category:</label>
+    <select id="categoryFilter" onchange="filterContent()">
+        <option value="">All Categories</option>
+    </select>
+</div>
+
+<div id="content-container" class="container">
+    <!-- Content items will be dynamically loaded here -->
+</div>
+
+<script>
+    // Retrieve logged-in user from localStorage
+    const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+    // Update welcome message with username
+    if (loggedInUser && loggedInUser.accountid) {
+        const welcomeMessage = document.getElementById('welcome-message');
+        welcomeMessage.textContent = `Welcome User ${loggedInUser.accountid} as User`;
+    }
+
+    if (loggedInUser) {
+        console.log("Logged-in user account ID: " + loggedInUser.accountid);
+        console.log("Logged-in user role: " + loggedInUser.role);
+    }
+
+    let allContents = []; // Store all content
+    let currentSearchTerm = '';
+    let currentCategoryFilter = '';
+
+    // Fetch content from the backend
+    async function fetchContent() {
+        try {
+            const response = await fetch('/api/v1/content');
+            if (!response.ok) throw new Error('Failed to fetch content');
+
+            allContents = await response.json();
+            renderContent(); // Render content after fetching
+        } catch (error) {
+            console.error('Error fetching content:', error);
+        }
+    }
+
+    // Function to render content based on search and category filter
+    function renderContent() {
+        const contentContainer = document.getElementById('content-container');
+        contentContainer.innerHTML = ''; // Clear previous content
+
+        const filteredContents = allContents.filter(content => {
+            const searchTermMatch = content.title.toLowerCase().includes(currentSearchTerm.toLowerCase()) ||
+                content.description.toLowerCase().includes(currentSearchTerm.toLowerCase());
+            const categoryMatch = currentCategoryFilter === '' || content.category === currentCategoryFilter;
+            return searchTermMatch && categoryMatch;
+        });
+
+        // Sort by date descending (most recent first)
+        filteredContents.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+
+        filteredContents.forEach(content => {
+            const contentItem = document.createElement('div');
+            contentItem.className = 'content-item';
+            contentItem.style = 'padding-top: 10px'
+            const [year, month, day] = content.date.split('-');
+
+            // Image Element
+            const imageElement = document.createElement('img');
+            imageElement.id = `image-${content.id}`;
+            imageElement.className = 'content-image'; // Optional: for styling
+
+            // Load Image
+            fetch(content.imagePath)
+                .then(response => {
+                    if (!response.ok) throw new Error('Image load failed');
+                    return response.blob();
+                })
+                .then(blob => {
+                    const imageURL = URL.createObjectURL(blob);
+                    imageElement.src = imageURL;
+                })
+                .catch(error => console.error('Error loading image:', error));
+
+            let editButton = '';
+            let deleteButton = '';
+
+            // Check if the logged-in user is the author of the content
+            if (loggedInUser && (loggedInUser.accountid === content.author || loggedInUser.role === 'ADMIN')) {
+                editButton = `<button class="edit-button" onclick="editContent('${content.id}')">Edit</button>`;
+                deleteButton = `<button class="delete-button" onclick="deleteContent('${content.id}')">Delete</button>`;
+            }
+
+            // Construct Content Item
+            contentItem.innerHTML = `
+                <div class="content-title"><strong style="color: #0000FF;font-size: 1.5rem">${content.title} : </strong></div>
+                <p style="text-align: left">${content.description}</p>
+                <div class="image-container"></div> <!-- Image will be appended here -->
+                <div class="content-author" style="text-align: left; font-family: 'Times New Roman',serif; font-size: 1.0rem; padding-top: 10px">By ${content.author} on ${`${month}/${day}/${year}`}</div>
+                <div class="content-buttons">
+                    ${editButton}
+                    ${deleteButton}
+                </div>
+                <div class="comments-section">
+                    <h4>Comments:</h4>
+                    <div id="comments-${content.id}"></div>
+                    <form class="add-comment-form" onsubmit="addComment(event, '${content.id}')">
+                        <label for="comment-text-${content.id}">Add a Comment:</label>
+                        <textarea id="comment-text-${content.id}" required></textarea>
+                        <button type="submit">Submit</button>
+                    </form>
+                </div>
+            `;
+
+            // Append Image to Container
+            contentItem.querySelector('.image-container').appendChild(imageElement);
+            contentContainer.appendChild(contentItem);
+
+            // Fetch comments for this content
+            fetchComments(content.id);
+        });
+    }
+
+    // Function to handle search input
+    function searchContent() {
+        currentSearchTerm = document.getElementById('search').value;
+        renderContent();
+    }
+
+    // Function to handle category filtering
+    function filterContent() {
+        currentCategoryFilter = document.getElementById('categoryFilter').value;
+        renderContent();
+    }
+
+    // Fetch comments for a specific content item
+    async function fetchComments(contentId) {
+        try {
+            const response = await fetch(`/api/v1/comments/content/${contentId}`);
+            if (!response.ok) throw new Error('Failed to fetch comments');
+
+            const comments = await response.json();
+            const commentsContainer = document.getElementById(`comments-${contentId}`);
+
+            const maxVisible = 1;
+            let isExpanded = false;
+
+            // Create button once
+            const showMoreBtn = document.createElement('button');
+            showMoreBtn.className = 'show-more-btn';
+
+            function renderComments(visibleCount) {
+                // Clear only the comments, not the button
+                commentsContainer.innerHTML = '';
+
+                comments.slice(0, visibleCount).forEach(comment => {
+                    const commentElement = document.createElement('div');
+                    const isAuthor = comment.author === loggedInUser.accountid;
+                    const isAdmin = loggedInUser.role && loggedInUser.role.toLowerCase() === 'admin';
+                    const [year, month, day] = comment.date.split('-');
+                    commentElement.className = 'comment';
+                    commentElement.innerHTML = `
+                        <div class="comment-header">
+                            <div class="comment-text">${comment.text}</div>
+                            <div class="comment-menu-container">
+                                <button class="menu-button" onclick="toggleMenu(event, '${contentId}', '${comment.id}')">⋮</button>
+                                <div class="comment-menu" id="menu-${comment.id}">
+                                    <ul>
+                                        ${isAuthor || isAdmin ? `<li onclick="editComment('${comment.id}')">Edit</li>` : ''}
+                                        ${isAuthor || isAdmin ? `<li onclick="deleteComment('${comment.id}')">Delete</li>` : ''}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <small>By ${comment.author} on ${`${month}/${day}/${year}`}</small>
+                    `;
+                    commentElement.id = `comment-${comment.id}`;
+                    commentsContainer.appendChild(commentElement);
+                });
+
+                // Append the toggle button *after* comments
+                if (comments.length > maxVisible) {
+                    showMoreBtn.textContent = isExpanded ? 'Show Less' : 'Show More Comments';
+                    commentsContainer.appendChild(showMoreBtn);
+                }
+            }
+
+            // Add event listener once
+            showMoreBtn.addEventListener('click', () => {
+                isExpanded = !isExpanded;
+                renderComments(isExpanded ? comments.length : maxVisible);
+            });
+
+            // Initial rendering
+            renderComments(Math.min(maxVisible, comments.length));
+
+        } catch (error) {
+            console.error('Error fetching comments:', error);
+        }
+    }
+
+    // Add a comment to a specific content item
+    async function addComment(event, contentId) {
+        event.preventDefault();
+
+        const commentText = document.getElementById(`comment-text-${contentId}`).value;
+
+        try {
+            const response = await fetch('/api/v1/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contentId: contentId,
+                    author: loggedInUser.accountid,
+                    text: commentText,
+                    createdDate: new Date().toISOString(),
+                    status: "ACTIVE"
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to add comment');
+
+            // Clear the textarea and reload comments
+            window.location.reload();
+        } catch (error) {
+            console.error('Error adding comment:', error);
+        }
+    }
+
+    function toggleMenu(event, contentId, commentId) {
+        event.stopPropagation();
+        const menu = document.getElementById(`menu-${commentId}`);
+        const isVisible = menu.style.display === 'block';
+
+        // Hide all other open menus first
+        document.querySelectorAll('.comment-menu').forEach(m => m.style.display = 'none');
+
+        // Toggle this one
+        menu.style.display = isVisible ? 'none' : 'block';
+    }
+
+    // Close menu if user clicks outside
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.comment-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+    });
+
+    // Dummy handlers
+    function editComment(commentId) {
+        const commentDiv = document.getElementById(`comment-${commentId}`);
+        const originalText = commentDiv.querySelector('.comment-text').textContent;
+
+        // Replace the text with a textarea and buttons
+        commentDiv.querySelector('.comment-text').innerHTML = `
+        <textarea id="edit-text-${commentId}" style="width: 100%;">${originalText}</textarea>
+        <div style="margin-top: 5px;">
+            <button onclick="saveComment('${commentId}')">Save</button>
+            <button onclick="cancelEdit('${commentId}', \`${originalText}\`)">Cancel</button>
+        </div>
+    `;
+    }
+
+    function cancelEdit(commentId, originalText) {
+        const commentDiv = document.getElementById(`comment-${commentId}`);
+        commentDiv.querySelector('.comment-text').innerHTML = originalText;
+    }
+
+    async function saveComment(commentId) {
+        const newText = document.getElementById(`edit-text-${commentId}`).value;
+
+        try {
+            const response = await fetch(`/api/v1/comments/content/${commentId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({text: newText})
+            });
+
+            if (!response.ok) throw new Error('Failed to update comment');
+
+            window.location.reload();
+        } catch (error) {
+            console.error('Error updating comment:', error);
+        }
+    }
+
+    async function deleteComment(commentId) {
+        try {
+            const response = await fetch(`/api/v1/comments/content/${commentId}`, {
+                method: 'DELETE',
+                headers: {'Content-Type': 'application/json'},
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server responded with status ${response.status}`);
+            }
+
+            // Optionally, remove the comment from the DOM
+            const commentElement = document.getElementById(`comment-${commentId}`);
+            if (commentElement) {
+                commentElement.remove();
+            }
+
+            console.log(`Comment ${commentId} deleted successfully`);
+        } catch (error) {
+            console.error('Error deleting comment:', error);
+        }
+    }
+
+    async function editContent(contentId) {
+        // Redirect to a form or page for editing content
+        window.location.href = `/content/update?id=${contentId}`;
+    }
+
+    async function deleteContent(contentId) {
+        if (confirm('Are you sure you want to delete this content?')) {
+            try {
+                const response = await fetch(`/api/v1/content/${contentId}?author=${loggedInUser.accountid}`, {
+                    method: 'DELETE',
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete content');
+                }
+
+                // Reload content after deletion
+                fetchContent();
+            } catch (error) {
+                console.error('Error deleting content:', error);
+            }
+        }
+    }
+
+    async function loadCategories() {
+        try {
+            const response = await fetch('/api/v1/categories');
+            if (!response.ok) throw new Error('Failed to load categories');
+
+            const categories = await response.json();
+            const categorySelect = document.getElementById('categoryFilter');
+
+            // Clear existing options
+            categorySelect.innerHTML = '<option value="">All Categories</option>';
+
+            // Add categories from database
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.name;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading categories:', error);
+        }
+    }
+
+    // Load content on page load
+    window.addEventListener('load', () => {
+        fetchContent();
+        loadCategories();
+    });
+</script>
+
+<div class="footer">
+    <p><a href="../home" class="login-button">Back to Home</a></p>
+    <p><a href="../g/logout.html" class="login-button">Log Out</a></p>
+</div>
+</body>
+</html>

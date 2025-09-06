@@ -1,0 +1,558 @@
+
+        body {
+            background-color: rgb(245, 222, 131);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            color: black;
+            text-align: center;
+            font-family: "Times New Roman", serif;
+            font-size: 50px;
+            margin-top: 50px;
+            background-color: rgb(255, 255, 255);
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 20px;
+            font-size: 20px;
+
+        }
+
+        .container {
+            position: relative;
+            max-width: 500px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 7px;
+        }
+
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer a {
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        p {
+            text-align: center;
+            font-family: verdana,sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            gap:100px;
+          }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+        }
+
+        #responseMessage {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+
+        .bottom-images {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .bottom-images img {
+            width: 300px; /* Adjust size as needed */
+            height: auto;
+            height:150px;
+            margin:auto; 
+            margin-top:10px;
+        }
+        .login-button {
+            background: linear-gradient(145deg, #0040ff, #ff9900); /* Gradient effect */
+            border: 2px solid #3de600; /* Border color */
+            border-radius: 8px; /* Rounded corners */
+            padding: 10px 20px; /* Button size */
+            color: rgb(245, 222, 131); /* Text color */
+            font-size: 16px; /* Font size */
+            font-weight: bold; /* Bold text */
+            text-decoration: none; /* Remove underline */
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2), -2px -2px 5px rgba(255, 255, 255, 0.3); /* 3D effect shadow */
+            transition: all 0.3s ease-in-out; /* Smooth transition for hover effect */
+            margin: 0 8px; /* Add horizontal space (left & right) */
+        }
+    
+        .login-button:hover {
+            background: linear-gradient(145deg, #ff9900, #ffcc00); /* Reverse gradient on hover */
+            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4), -4px -4px 10px rgba(255, 255, 255, 0.3); /* Darker shadow on hover */
+            transform: translateY(-2px); /* Lift effect */
+        }
+        .image-container {
+            width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: contain;
+        }
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ccc;
+        }
+
+        .comments-section h4 {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+            border-bottom: 2px solid #007acc;
+            padding-bottom: 5px;
+        }
+
+        .comment {
+            background-color: #f9f9f9;
+            border-left: 4px solid #007acc;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .comment p {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+            color: #222;
+            line-height: 1.4;
+        }
+
+        .comment small {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .add-comment-form {
+            margin-top: 15px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .add-comment-form label {
+            font-size: 0.95rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .add-comment-form textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            resize: vertical;
+            font-size: 14px;
+        }
+
+        .add-comment-form button {
+            margin-top: 8px;
+            background-color: #007acc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .add-comment-form button:hover {
+            background-color: #005fa3;
+        }
+        .show-more-btn {
+            margin-top: 10px;
+            background-color: #e0e0e0;
+            border: none;
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .show-more-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        .comment {
+            position: relative;
+            padding: 10px;
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .menu-button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .comment-menu-container {
+            position: relative;
+        }
+
+        .comment-menu {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 0;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .comment-menu ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .comment-menu li {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .comment-menu li:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Navigation Buttons */
+        .admin-navigation {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-content: center;
+            justify-content: space-evenly;
+        }
+
+        .admin-navigation button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #ea933c;
+            color: #603a18;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .admin-navigation .nav-button.active {
+            background-color: #ff9c3f;
+            color: #5c2f1c;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .admin-navigation button:hover {
+            background-color: #885122;
+        }
+
+        /* Hidden views */
+        .admin-view {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Items styling */
+        .account-item, .category-item, .comment-item {
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 15px;
+            background-color: #fafafa;
+        }
+
+        .account-info, .category-info, .comment-info {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        /* Actions (Edit/Delete) */
+        .account-actions, .category-actions, .comment-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .account-actions button, .category-actions button, .comment-actions button {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Edit Button */
+        .account-actions button:first-child,
+        .category-actions button:first-child {
+            background-color: #ea933c;
+            color: #603a18;
+        }
+
+        .account-actions button:first-child:hover,
+        .category-actions button:first-child:hover {
+            background-color: #885122;
+        }
+
+        /* Delete Button */
+        .account-actions button:last-child,
+        .category-actions button:last-child,
+        .comment-actions button {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .account-actions button:last-child:hover,
+        .category-actions button:last-child:hover,
+        .comment-actions button:hover {
+            background-color: #a71d2a;
+        }
+        .admin-header{
+            font-family: "Berlin Sans FB Demi", sans-serif;
+            font-size: 40px;
+        }
+        .add-category-form {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .add-category-form input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .add-category-form button {
+            padding: 8px 15px;
+            margin-right: 10px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #ea933c;
+            color: #603a18;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-category-form button:hover {
+            background-color: #885122;
+        }
+
+        .add-category-form .cancel-button {
+            background-color: #dc3545;
+        }
+
+        .add-category-form .cancel-button:hover {
+            background-color: #c82333;
+        }
+        .category-item {
+             margin-bottom: 20px;
+             padding: 10px;
+             border: 1px solid #ddd;
+             border-radius: 8px;
+             background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+         }
+        .category-item button {
+            margin-right: 10px;
+            margin-top: 5px;
+
+        }
+        .save-button {
+            margin-left: 8px;
+            padding: 5px 10px;
+            background-color: #ea933c;
+            color: #603a18;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background-color: #885122;
+        }
+
+        select {
+            padding: 5px;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .delete-button {
+            margin-top: 5px;
+            background-color: #e53935;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .delete-button:hover {
+            background-color: #c62828;
+        }
+        /* Account Item */
+        .admin-item {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .search-box {
+            padding: 8px;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 16px;
+        }
+
+
+
+
+
+
+
+        .top-right-image {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 160px;      /* Adjust size as needed */
+            height: 160px;     /* Make height equal to width for perfect circle */
+            border-radius: 50%;  /* This makes the image circular */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            object-fit: cover;  /* Ensures image covers the circle without distortion */
+        }
+
+        .bottom-left-image {
+            position: fixed;      /* Fixed to viewport */
+            bottom: 20px;         /* 20px from bottom */
+            left: 20px;           /* 20px from left */
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            object-fit: cover;
+        }

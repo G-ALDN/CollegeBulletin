@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Content - MetroState College Bulletin</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #5cb85c;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Edit Content</h1>
+    <div class="container">
+        <form id="editForm" enctype="multipart/form-data">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required>
+
+            <label for="category">Category:</label>
+            <input type="text" id="category" name="category" required>
+
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+
+            <label for="author">Author:</label>
+            <input type="text" id="author" name="author" required readonly>
+
+            <label for="image">Image:</label>
+            <img id="currentImage" src="" alt="Current Image">
+            <input type="file" id="image" name="image" accept="image/*">
+
+            <button type="submit">Update Content</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const contentId = urlParams.get('id');
+            const editForm = document.getElementById('editForm');
+
+            // Function to fetch content details
+            async function fetchContentDetails() {
+                try {
+                    console.log("Fetching content details for ID: " + contentId);
+                    const response = await fetch(`/api/v1/content/${contentId}`, {
+                    method: "GET",
+                    });
+                    console.log("After fetch: " + contentId);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const content = await response.json();
+                    console.log("Content  " + content);
+                    // Populate the form with content details
+                    document.getElementById('title').value = content.title;
+                    document.getElementById('category').value = content.category;
+                    document.getElementById('description').value = content.description;
+                    document.getElementById('author').value = content.author;
+
+                    // Display current image
+                    document.getElementById('currentImage').src = content.imagePath;
+
+                } catch (error) {
+                    console.log("In Error " + contentId);
+                    console.error('Could not fetch content details:', error);
+                    alert('Failed to load content details.');
+                }
+            }
+
+            // Call the fetch function
+            fetchContentDetails();
+
+            // Function to handle form submission
+            editForm.addEventListener('submit', async function(event) {
+                event.preventDefault();
+
+                const formData = new FormData();
+                formData.append('title', document.getElementById('title').value);
+                formData.append('category', document.getElementById('category').value);
+                formData.append('description', document.getElementById('description').value);
+                formData.append('author', document.getElementById('author').value);
+
+                const imageInput = document.getElementById('image');
+                if (imageInput.files.length > 0) {
+                    formData.append('image', imageInput.files[0]);
+                }
+
+                try {
+                    const response = await fetch(`/api/v1/content/${contentId}`, {
+                        method: 'PUT',
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    alert('Content updated successfully!');
+                    window.location.href = '/content'; // Redirect back to content page
+                } catch (error) {
+                    console.error('Could not update content:', error);
+                    alert('Failed to update content.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <title>Login - MetroState College Bulletin</title>
+    <link rel="stylesheet" href="../styles.css">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+</head>
+<body>
+
+<h1>MetroState College Bulletin</h1>
+<div style="text-align: right; margin-top: 10px; margin-right: 10px;">
+    <a href="/help" class="login-button">Help</a>
+</div>
+<img src="../login.jpg" width="250" height="150" style="display:block; margin:auto; margin-top:10px;">
+
+<div class="container">
+    <form id="loginForm">
+        <div class="form-group">
+            <label for="accountid">Account ID</label>
+            <input type="text" id="accountid" name="accountid" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <input type="submit" value="Log In" class="login-button">
+        </div>
+        
+        <div id="error-message" class="error-message"></div>
+    </form>
+</div>
+
+<div class="footer">
+    <p><a href="signup.html" class="login-button">Do not have an account ? Sign up here</a></p>
+    <p><a href="/home" class="login-button">Back to Home</a></p>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const accountid = document.getElementById('accountid').value;
+    const password = document.getElementById('password').value;
+    const errorElement = document.getElementById('error-message');
+    console.log("inside submit");
+    // Clear previous errors
+    errorElement.textContent = '';
+    
+    try {
+        const response = await fetch('/api/v1/accounts/login', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                accountid: accountid,
+                password: password
+            })
+        });
+        console.log("before result");
+        const result = await response.json();
+        console.log(result);
+
+        // Check HTTP status only (don't parse JSON unless needed)
+        if (result.success) {  // status code 200-299
+            // Get the Account object from the response
+            const account = result.account;
+            console.log("success");
+            // Save the Account object (or parts of it) into localStorage
+            localStorage.setItem('loggedInUser', JSON.stringify(account));
+
+            // Successful login - redirect to content page
+            console.log(result.account.role);
+            window.location.href =result.redirectUrl;
+        } else if (response.status === 401) {
+            // Unauthorized
+            errorElement.textContent = 'Invalid account ID or password';
+        } else {
+            // Other error (400, 500, etc)
+            errorElement.textContent = 'Login failed. Please try again.';
+        }
+    } catch (error) {
+        errorElement.textContent = 'Network error. Please check your connection.';
+        console.error('Login error:', error);
+    }
+});
+
+</script>
+
+</body>
+</html>

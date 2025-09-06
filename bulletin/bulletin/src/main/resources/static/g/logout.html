@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <title>Logout - MetroState College Bulletin</title>
+    <style>
+        body {
+            background-color: lightgreen;
+        }
+
+        h1 {
+            color: black;
+            text-align: center;
+            font-family: Times New Roman;
+            font-size: 50px;
+            margin-top: 50px;
+            background-color: white;
+            padding: 20px;
+        }
+
+        p {
+            text-align: center;
+            font-family: verdana, sans-serif;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>MetroState College Bulletin</h1>
+<script>
+    // Clear all localStorage data
+    localStorage.clear();
+    
+    // Alternative: Remove specific items if needed
+    localStorage.removeItem('loggedInUser');
+    localStorage.removeItem('userSessionToken');
+
+    window.location.replace('/logout');
+</script>
+<p>You have successfully logged out.</p>
+<p><a href="home.html">Back to Home</a></p>
+
+</body>
+</html>

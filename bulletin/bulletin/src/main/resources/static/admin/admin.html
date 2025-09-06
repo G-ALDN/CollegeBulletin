@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - MetroState College Bulletin</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<h1>Metro State College Bulletin</h1>
+<h2 class="admin-header">Admin Panel</h2>
+
+<div class="admin-navigation">
+    <button class="nav-button" onclick="showView('accounts')">Accounts</button>
+    <button class="nav-button" onclick="showView('categories')">Categories</button>
+    <button class="nav-button" onclick="showView('comments')">Comments</button>
+</div>
+
+<!-- Containers for each view -->
+<div id="accounts-view" class="admin-view">
+    <h2>Manage Accounts</h2>
+    <div id="accounts-container"></div>
+</div>
+
+<div id="categories-view" class="admin-view" style="display: none;">
+    <h2>Manage Categories</h2>
+    <div id="category-container"></div>
+    <button onclick="showAddCategoryForm()" class="nav-button" style="margin-top: 20px;">Add New Category</button>
+</div>
+
+<div id="comments-view" class="admin-view" style="display: none;">
+    <h2>Manage Comments</h2>
+    <div id="comments-container"></div>
+</div>
+
+<script>
+    let commentsPage = 1;
+    const commentsPageSize = 5;
+
+    let allAccounts = [];
+    let accountSearchQuery = '';
+    let accountSearchTimeout = null;
+    let accountsPage = 1;
+    const accountsPerPage = 5;
+
+    showView('accounts')
+    // Switch between views
+    function showView(view) {
+
+        document.querySelectorAll('.admin-view').forEach(v => v.style.display = 'none');
+
+
+        document.getElementById(`${view}-view`).style.display = 'block';
+
+
+        document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+
+
+        const buttons = {
+            accounts: 0,
+            categories: 1,
+            comments: 2
+        };
+        document.querySelectorAll('.nav-button')[buttons[view]].classList.add('active');
+
+
+        if (view === 'categories') {
+            loadCategories();
+        }
+        if (view === 'accounts') {
+            loadAccounts();
+        }
+        if (view === 'comments') {
+            loadComments();
+        }
+    }
+
+    async function loadAccounts() {
+        try {
+            const response = await fetch('/api/v1/accounts');
+            if (!response.ok) throw new Error('Failed to fetch accounts');
+
+            // Store the accounts data in the global variable
+            allAccounts = await response.json();
+
+            // Now, call the function to setup the UI (search box + render accounts)
+            setupAccountsView();
+        } catch (error) {
+            console.error('Error loading accounts:', error);
+        }
+    }
+    function setupAccountsView() {
+        const accountsContainer = document.getElementById('accounts-container');
+        accountsContainer.innerHTML = ''; // Clear the container, but we want to keep the search box intact
+
+        // Create and append the search box
+        const searchBox = document.createElement('input');
+        searchBox.type = 'text';
+        searchBox.placeholder = 'Search accounts...';
+        searchBox.className = 'search-box';
+        searchBox.value = accountSearchQuery;
+
+        searchBox.oninput = (e) => {
+            clearTimeout(accountSearchTimeout);
+            accountSearchTimeout = setTimeout(() => {
+                accountSearchQuery = e.target.value.toLowerCase();
+                accountsPage = 1;
+                renderAccounts(); // Re-render after search
+            }, 300);
+        };
+
+        accountsContainer.appendChild(searchBox);
+
+        renderAccounts(); // Render accounts (excluding the search box)
+    }
+
+    function renderAccounts() {
+        const accountsContainer = document.getElementById('accounts-container');
+
+        // Remove only the account items and pagination controls, not the search box
+        const oldItems = accountsContainer.querySelectorAll('.admin-item, .pagination-controls');
+        oldItems.forEach(el => el.remove());
+
+        const filteredAccounts = allAccounts.filter(account =>
+            account.accountId.toLowerCase().includes(accountSearchQuery)
+        );
+
+        const start = (accountsPage - 1) * accountsPerPage;
+        const end = start + accountsPerPage;
+        const accountsToRender = filteredAccounts.slice(start, end);
+
+        if (accountsToRender.length === 0) {
+            accountsContainer.innerHTML = '<p>No accounts found.</p>';
+        }
+
+        accountsToRender.forEach(account => {
+            const accountItem = document.createElement('div');
+            accountItem.className = 'admin-item';
+            accountItem.innerHTML = `
+            <div><strong>Username:</strong> ${account.accountId}</div>
+            <div>
+                <strong>Current Role:</strong>
+                ${account.role}
+                <select onchange="changeRole('${account.accountId}', this.value)">
+                    <option value="USER" ${account.role === 'USER' ? 'selected' : ''}>User</option>
+                    <option value="CONTENT_CREATOR" ${account.role === 'CONTENT_CREATOR' ? 'selected' : ''}>Content Creator</option>
+                    <option value="ADMIN" ${account.role === 'ADMIN' ? 'selected' : ''}>Admin</option>
+                </select>
+            </div>
+            <button class="delete-button" onclick="deleteAccount('${account.accountId}')">Delete Account</button>
+        `;
+            accountsContainer.appendChild(accountItem);
+        });
+
+        // Add pagination controls
+        const paginationControls = document.createElement('div');
+        paginationControls.className = 'pagination-controls';
+        paginationControls.innerHTML = `
+        <button onclick="previousAccountsPage()" ${accountsPage === 1 ? 'disabled' : ''}>Previous</button>
+        <button onclick="nextAccountsPage(${filteredAccounts.length})" ${(accountsPage * accountsPerPage >= filteredAccounts.length) ? 'disabled' : ''}>Next</button>
+    `;
+        accountsContainer.appendChild(paginationControls);
+    }
+
+
+
+
+
+    function nextAccountsPage(totalAccounts) {
+        const maxPage = Math.ceil(totalAccounts / accountsPerPage);
+        if (accountsPage < maxPage) {
+            accountsPage++;
+            renderAccounts();
+        }
+    }
+
+    function previousAccountsPage() {
+        if (accountsPage > 1) {
+            accountsPage--;
+            renderAccounts();
+        }
+    }
+
+    async function loadCategories() {
+        const categoryContainer = document.getElementById('category-container');
+        categoryContainer.innerHTML = ''; // Only clear the category list, not the whole view
+
+        try {
+            const response = await fetch('/api/v1/categories');
+            if (!response.ok) throw new Error('Failed to load categories');
+
+            const categories = await response.json();
+
+            categories.forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category-item';
+                categoryDiv.innerHTML = `
+                <strong>${category.name}</strong>
+                <div style="margin-top: 5px;">
+                    <button onclick="editCategory('${category.id}', '${category.name}')">Edit</button>
+                    <button onclick="deleteCategory('${category.id}')">Delete</button>
+                </div>
+            `;
+                categoryContainer.appendChild(categoryDiv);
+            });
+        } catch (error) {
+            console.error('Error loading categories:', error);
+            categoryContainer.innerHTML = '<p>Failed to load categories.</p>';
+        }
+    }
+
+    let isAddingCategory = false;
+
+    function showAddCategoryForm() {
+        if (isAddingCategory) return; // Already showing
+        isAddingCategory = true;
+
+        const categoryView = document.getElementById('categories-view');
+
+        const form = document.createElement('div');
+        form.className = 'add-category-form';
+        form.innerHTML = `
+        <input type="text" id="new-category-name" placeholder="Enter category name" required />
+        <div>
+            <button onclick="submitNewCategory()">Save</button>
+            <button class="cancel-button" onclick="cancelAddCategory()">Cancel</button>
+        </div>
+    `;
+
+        categoryView.appendChild(form);
+    }
+
+    async function submitNewCategory() {
+        const newCategoryName = document.getElementById('new-category-name').value.trim();
+
+        if (!newCategoryName) {
+            alert('Category name cannot be empty!');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/v1/categories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newCategoryName })
+            });
+
+            if (!response.ok) throw new Error('Failed to add category');
+
+            alert('Category added successfully!');
+            window.location.reload(); // Refresh to show new category
+        } catch (error) {
+            console.error('Error adding category:', error);
+            alert('Failed to add category.');
+        }
+    }
+
+    function cancelAddCategory() {
+        const form = document.querySelector('.add-category-form');
+        if (form) {
+            form.remove();
+        }
+        isAddingCategory = false;
+    }
+
+    async function loadComments() {
+        try {
+            const response = await fetch('/api/v1/comments');
+            if (!response.ok) throw new Error('Failed to fetch comments');
+
+            const allComments = await response.json();
+            const commentsContainer = document.getElementById('comments-container');
+            commentsContainer.innerHTML = ''; // Clear previous comments
+
+            // Pagination logic
+            const start = (commentsPage - 1) * commentsPageSize;
+            const end = start + commentsPageSize;
+            const comments = allComments.slice(start, end);
+
+            comments.forEach(comment => {
+                const commentItem = document.createElement('div');
+                commentItem.className = 'admin-item';
+                commentItem.innerHTML = `
+                <div><strong>Author:</strong> ${comment.author}</div>
+                <div><strong>Text:</strong> ${comment.text}</div>
+                <div><strong>Date:</strong> ${new Date(comment.date).toLocaleDateString()}</div>
+                <button class="delete-button" onclick="deleteComment('${comment.id}')">Delete Comment</button>
+            `;
+                commentsContainer.appendChild(commentItem);
+            });
+
+            // Pagination controls
+            const paginationControls = document.createElement('div');
+            paginationControls.className = 'pagination-controls';
+            paginationControls.innerHTML = `
+            <button onclick="previousCommentsPage()" ${commentsPage === 1 ? 'disabled' : ''}>Previous</button>
+            <button onclick="nextCommentsPage(${allComments.length})" ${(commentsPage * commentsPageSize >= allComments.length) ? 'disabled' : ''}>Next</button>
+        `;
+            commentsContainer.appendChild(paginationControls);
+
+        } catch (error) {
+            console.error('Error loading comments:', error);
+        }
+    }
+    function nextCommentsPage(totalComments) {
+        const maxPage = Math.ceil(totalComments / commentsPageSize);
+        if (commentsPage < maxPage) {
+            commentsPage++;
+            loadComments();
+        }
+    }
+
+    function previousCommentsPage() {
+        if (commentsPage > 1) {
+            commentsPage--;
+            loadComments();
+        }
+    }
+
+
+    async function deleteAccount(accountId) {
+        try {
+            const response = await fetch(`/api/v1/accounts/${accountId}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to delete account ${accountId}`);
+            }
+
+            console.log(`Account ${accountId} deleted successfully`);
+            await loadAccounts(); // Reload the accounts list after deletion
+        } catch (error) {
+            console.error('Error deleting account:', error);
+        }
+    }
+    async function changeRole(accountId, newRole) {
+        try {
+            const response = await fetch(`/api/v1/accounts/${accountId}/role`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: newRole })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to change role for account ${accountId}`);
+            }
+
+            console.log(`Role updated for account ${accountId}`);
+        } catch (error) {
+            console.error('Error changing role:', error);
+        }
+    }
+    async function deleteComment(commentId) {
+        if (!confirm('Are you sure you want to delete this comment?')) {
+            return; // cancel if not confirmed
+        }
+
+        try {
+            const response = await fetch(`/api/v1/comments/content/${commentId}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to delete comment with ID: ${commentId}`);
+            }
+
+            console.log(`Comment ${commentId} deleted successfully`);
+            await loadComments(); // Reload all comments after deletion
+        } catch (error) {
+            console.error('Error deleting comment:', error);
+        }
+    }
+
+
+</script>
+
+<div class="footer">
+    <p><a href="../home" class="login-button">Back to Home</a></p>
+    <p><a href="../g/logout.html" class="login-button">Log Out</a></p>
+</div>
+
+</body>
+</html>

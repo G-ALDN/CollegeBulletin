@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <title>Create and Manage Content - MetroState College Bulletin</title>
+    <link rel="stylesheet" href="../styles.css">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+</head>
+<body>
+
+<h1>MetroState College Bulletin</h1>
+<h2 id="welcome-message"></h2>
+<img src="GoGreen2.jpg" alt="Top Right Image" class="bottom-left-image">
+<div class="container">
+    <h3>Create New Content</h3>
+    <form id="create-content-form" enctype="multipart/form-data">
+        <label for="title">Title:</label>
+        <input type="text" id="title" name="title" required>
+
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">Loading categories...</option>
+        </select>
+
+        <label for="description">Description:</label>
+        <textarea id="description" name="description" required></textarea>
+
+        <label for="image">Upload Image (Optional):</label>
+        <input type="file" id="image" name="image" accept="image/*">
+
+        <button type="submit" onclick="createNewContent(event)" class="login-button">Create Content</button>
+    </form>
+</div>
+
+<script>
+    // Get logged in user from localStorage
+    const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+    // Update welcome message with username
+    if (loggedInUser && loggedInUser.accountid) {
+        const welcomeMessage = document.getElementById('welcome-message');
+        welcomeMessage.textContent = `Welcome Content Creator ${loggedInUser.username || loggedInUser.accountid}`;
+    }
+
+    if (!loggedInUser) {
+        window.location.href = '/login.html';  // Redirect if not logged in
+    }
+
+    // Load categories from database
+    async function loadCategories() {
+        try {
+            const response = await fetch('/api/v1/categories');
+            if (!response.ok) throw new Error('Failed to load categories');
+            
+            const categories = await response.json();
+            const categorySelect = document.getElementById('category');
+            
+            // Clear loading message
+            categorySelect.innerHTML = '<option value="">Select a category</option>';
+            
+            // Add categories from database
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.name;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading categories:', error);
+            document.getElementById('category').innerHTML = 
+                '<option value="">Error loading categories</option>';
+        }
+    }
+
+    // Create new content with image
+    async function createNewContent(event) {
+        event.preventDefault();
+
+        const formData = new FormData();
+        formData.append('title', document.getElementById('title').value);
+        formData.append('category', document.getElementById('category').value);
+        formData.append('description', document.getElementById('description').value);
+        formData.append('author', loggedInUser.accountid);
+
+        const imageInput = document.getElementById('image');
+        if (imageInput.files[0]) {
+            formData.append('image', imageInput.files[0]);
+        }
+
+        try {
+            const response = await fetch('/api/v1/content', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) throw new Error('Failed to create content');
+
+            // Clear the form
+            document.getElementById('create-content-form').reset();
+            
+            // Redirect to content viewing page
+            window.location.href = '/content';
+        } catch (error) {
+            console.error('Error creating content:', error);
+            alert('Error creating content: ' + error.message);
+        }
+    }
+
+    // Load categories when page loads
+    window.addEventListener('load', loadCategories);
+</script>
+<div class="footer">
+    <p><a href="../content" class="login-button">View All Content</a></p>
+    <p><a href="../home" class="login-button">Back to Home</a></p>
+    <p><a href="../g/logout.html" class="login-button">Log Out</a></p>
+</div>
+</body>
+</html>
